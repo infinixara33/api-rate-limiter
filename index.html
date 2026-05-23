@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Rate Limiter</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1419; color: #e7e9ea; min-height: 100vh; }
+        .hero { text-align: center; padding: 60px 20px 40px; background: linear-gradient(135deg, #1a2332 0%, #0f1419 100%); }
+        .hero h1 { font-size: 2.5em; color: #f59e0b; margin-bottom: 12px; }
+        .hero p { font-size: 1.2em; color: #8899a6; max-width: 600px; margin: 0 auto; }
+        .badge { display: inline-block; background: #f59e0b33; color: #fbbf24; padding: 4px 14px; border-radius: 20px; font-size: 0.85em; margin-top: 16px; }
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+        .algorithms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 30px 0; }
+        .algo-card { background: #1a2332; border: 1px solid #2a3a4e; border-radius: 10px; padding: 24px; text-align: center; }
+        .algo-card h3 { color: #f59e0b; margin-bottom: 8px; }
+        .algo-card p { color: #8899a6; font-size: 0.85em; }
+        .demo { background: #1a2332; border: 1px solid #2a3a4e; border-radius: 12px; padding: 30px; margin: 30px 0; }
+        .demo h2 { color: #f59e0b; margin-bottom: 16px; }
+        .demo-output { background: #0d1117; border-radius: 8px; padding: 16px; font-family: monospace; font-size: 0.85em; line-height: 1.8; }
+        .demo-output .allowed { color: #3fb950; }
+        .demo-output .blocked { color: #f85149; }
+        .features { margin: 40px 0; }
+        .features h2 { color: #f59e0b; margin-bottom: 20px; }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+        .feature { background: #1a2332; border: 1px solid #2a3a4e; border-radius: 8px; padding: 20px; }
+        .feature h3 { color: #e7e9ea; margin-bottom: 6px; font-size: 0.95em; }
+        .feature p { color: #8899a6; font-size: 0.85em; }
+        .code { background: #0d1117; border: 1px solid #2a3a4e; border-radius: 8px; padding: 20px; margin: 20px 0; font-family: monospace; font-size: 0.85em; line-height: 1.6; overflow-x: auto; }
+        .code .keyword { color: #ff7b72; }
+        .code .string { color: #a5d6ff; }
+        .code .comment { color: #8b949e; }
+        .cta { display: inline-block; background: #f59e0b; color: #0f1419; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 20px; }
+        footer { text-align: center; padding: 30px; color: #536471; font-size: 0.85em; }
+        @media (max-width: 600px) { .algorithms { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>🚦 API Rate Limiter</h1>
+        <p>Flexible rate limiting with multiple algorithms. Drop-in WSGI middleware for any Python web app.</p>
+        <span class="badge">Powered by MiMo V2.5</span>
+    </div>
+
+    <div class="container">
+        <div class="algorithms">
+            <div class="algo-card"><h3>Token Bucket</h3><p>Smooth traffic shaping with burst allowance</p></div>
+            <div class="algo-card"><h3>Sliding Window</h3><p>Precise count per rolling time window</p></div>
+            <div class="algo-card"><h3>Fixed Window</h3><p>Simple counter reset at boundaries</p></div>
+        </div>
+
+        <div class="demo">
+            <h2>Demo Output</h2>
+            <div class="demo-output">
+                <div>Config: 5 requests per 10 seconds (sliding window)</div>
+                <br>
+                <div class="allowed">Request 1: ✅ ALLOWED (remaining: 4)</div>
+                <div class="allowed">Request 2: ✅ ALLOWED (remaining: 3)</div>
+                <div class="allowed">Request 3: ✅ ALLOWED (remaining: 2)</div>
+                <div class="allowed">Request 4: ✅ ALLOWED (remaining: 1)</div>
+                <div class="allowed">Request 5: ✅ ALLOWED (remaining: 0)</div>
+                <div class="blocked">Request 6: ❌ BLOCKED (retry after: 8.5s)</div>
+                <div class="blocked">Request 7: ❌ BLOCKED (retry after: 7.2s)</div>
+            </div>
+        </div>
+
+        <div class="code">
+            <span class="comment"># Quick start</span><br>
+            <span class="keyword">from</span> rate_limiter <span class="keyword">import</span> RateLimiter<br><br>
+            limiter = RateLimiter(algorithm=<span class="string">"sliding_window"</span>, limit=<span class="string">100</span>, window=<span class="string">60</span>)<br><br>
+            result = limiter.check(<span class="string">"user-123"</span>)<br>
+            <span class="keyword">if</span> result.allowed:<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;process_request()<br>
+            <span class="keyword">else</span>:<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">429</span>, result.to_headers()
+        </div>
+
+        <div class="features">
+            <h2>Features</h2>
+            <div class="feature-grid">
+                <div class="feature"><h3>🔑 Per-Key Tracking</h3><p>Rate limit by IP, API key, user ID, or any custom identifier.</p></div>
+                <div class="feature"><h3>🔌 WSGI Middleware</h3><p>Drop-in middleware — works with Flask, Django, FastAPI (via WSGI).</p></div>
+                <div class="feature"><h3>📊 Standard Headers</h3><p>X-RateLimit-Limit, Remaining, Reset, Retry-After — RFC compliant.</p></div>
+                <div class="feature"><h3>🧵 Thread-Safe</h3><p>Built with threading locks — safe for multi-threaded servers.</p></div>
+                <div class="feature"><h3>⚡ Zero Dependencies</h3><p>Pure Python, no Redis required (optional Redis backend available).</p></div>
+                <div class="feature"><h3>🧹 Auto Cleanup</h3><p>Stale bucket cleanup to prevent memory leaks in long-running apps.</p></div>
+            </div>
+        </div>
+
+        <a href="https://github.com" class="cta">View Source on GitHub →</a>
+    </div>
+
+    <footer>Built with MiMo V2.5 • API Rate Limiter © 2026</footer>
+</body>
+</html>
